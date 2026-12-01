@@ -111,7 +111,7 @@ def _domain_match(domain: str, pattern: str) -> Boolean:
     Checks if a domain matches a domain pattern
     :param domain: The domain to be checked
     :type domain: str
-    :param pattern: The patter to be checked against
+    :param pattern: The pattern to be checked against
     :type pattern: str
     :return: True if the domain matches the pattern, False if the domain does not match the pattern
     :rtype: Boolean
@@ -361,7 +361,7 @@ class DestinationMap:
         self.pre_flight_check(destinations)
         for m in self.ruamap:
             if m.matcher.matches(domain):
-                nds = m.action.result(destinations)
+                nds = m.action.result(destinations)  # new destinations
                 logger.info("Destination rewrite: tlsrpt-record-map line %d changed %s to %s", m.linenr, destinations, nds)
                 destinations = nds
                 break
