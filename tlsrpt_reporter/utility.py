@@ -18,7 +18,9 @@
 #
 
 import datetime
+import logging
 
+logger = logging.getLogger(__name__)
 
 def remove_prefix(s:str, prefix:str):
     """
@@ -69,7 +71,23 @@ def parse_tlsrpt_record(tlsrpt_record):
         raise MalformedTlsrptRecordException("Malformed TLSRPT record: No rua found")
     ruapart=ruapart[4:]  # remove leading "rua="
     ruas=ruapart.split(",")
-    return ruas
+
+    # Remove duplicates and empty entries
+    unique_ruas = []
+    count = 0
+    for tmp in ruas:
+        count += 1
+        rua = tmp.strip()
+        if rua != tmp:
+            logger.debug("Stripping whitespace of entry #%d '%s' from TLSRPT record '%s'", count, tmp, tlsrpt_record)
+
+        if rua in unique_ruas:
+            logger.info("Skipping duplicate entry #%d '%s' from TLSRPT record '%s'", count, tmp, tlsrpt_record)
+        elif rua == "":
+            logger.info("Skipping empty entry #%d '%s' from TLSRPT record '%s'", count, tmp, tlsrpt_record)
+        else:
+            unique_ruas.append(rua)
+    return unique_ruas
 
 
 def normalize_domain_name(domain: str):

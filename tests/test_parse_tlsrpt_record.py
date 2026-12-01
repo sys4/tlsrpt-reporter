@@ -1,5 +1,5 @@
 #
-#    Copyright (C) 2024-2025 sys4 AG
+#    Copyright (C) 2024-2026 sys4 AG
 #    Author Boris Lohner bl@sys4.de
 #
 #    This program is free software: you can redistribute it and/or modify
@@ -68,6 +68,60 @@ class MyTestCase(unittest.TestCase):
         self.assertEqual(ruas[0], "mailto:reports@example.com")
         self.assertEqual(ruas[1], "mailto:hostmaster@example.com")
         self.assertEqual(ruas[2], "https://reportbot.example.com:12345/tlsrpt")
+
+    def test_duplicates_only(self):
+        """
+        Parsing a TLSRPT record consisting of the same recipient twice should only return that recipeint once
+        """
+        ruas = utility.parse_tlsrpt_record("v=TLSRPTv1;rua=mailto:reports@example.com,mailto:reports@example.com;")
+        self.assertEqual(len(ruas), 1)
+        self.assertEqual(ruas[0], "mailto:reports@example.com")
+
+    def test_duplicates_some(self):
+        """
+        Parsing a TLSRPT record containing one recipient multiple times along with others should only return each recipient once
+        """
+        ruas = utility.parse_tlsrpt_record("v=TLSRPTv1;rua=mailto:reports@example.com,mailto:reports@example.org,mailto:reports@example.com;")
+        self.assertEqual(len(ruas), 2)
+        self.assertEqual(ruas[0], "mailto:reports@example.com")
+        self.assertEqual(ruas[1], "mailto:reports@example.org")
+
+    def test_trailing_comma(self):
+        """
+        Parsing a TLSRPT record containing a trailing comma should ignore the empty recipient
+        """
+        ruas = utility.parse_tlsrpt_record("v=TLSRPTv1;rua=mailto:reports@example.com,mailto:reports@example.org,")
+        self.assertEqual(len(ruas), 2)
+        self.assertEqual(ruas[0], "mailto:reports@example.com")
+        self.assertEqual(ruas[1], "mailto:reports@example.org")
+
+    def test_leading_comma(self):
+        """
+        Parsing a TLSRPT record containing a leading comma should ignore the empty recipient
+        """
+        ruas = utility.parse_tlsrpt_record("v=TLSRPTv1;rua=,mailto:reports@example.com,mailto:reports@example.org")
+        self.assertEqual(len(ruas), 2)
+        self.assertEqual(ruas[0], "mailto:reports@example.com")
+        self.assertEqual(ruas[1], "mailto:reports@example.org")
+
+    def test_empty_between_comma(self):
+        """
+        Parsing a TLSRPT record containing two consecutive commas should ignore the empty recipient
+        """
+        ruas = utility.parse_tlsrpt_record("v=TLSRPTv1;rua=mailto:reports@example.com,,mailto:reports@example.org")
+        self.assertEqual(len(ruas), 2)
+        self.assertEqual(ruas[0], "mailto:reports@example.com")
+        self.assertEqual(ruas[1], "mailto:reports@example.org")
+
+    def test_multiple_and_empty_between_comma(self):
+        """
+        Parsing a TLSRPT record containing two consecutive commas, a trailing comma and multiple recipients should return a unique set of non-empty recipients
+        """
+        ruas = utility.parse_tlsrpt_record("v=TLSRPTv1;rua=,mailto:reports@example.com,,mailto:reports@example.org,,   ,mailto:reports@example.com , mailto:reports@example.org,")
+        self.assertEqual(len(ruas), 2)
+        self.assertEqual(ruas[0], "mailto:reports@example.com")
+        self.assertEqual(ruas[1], "mailto:reports@example.org")
+
 
 if __name__ == '__main__':
     unittest.main()
