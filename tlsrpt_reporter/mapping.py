@@ -1,5 +1,5 @@
 #
-#    Copyright (C) 2024-2025 sys4 AG
+#    Copyright (C) 2024-2026 sys4 AG
 #    Author Boris Lohner bl@sys4.de
 #
 #    This program is free software: you can redistribute it and/or modify
@@ -116,7 +116,8 @@ def _domain_match(domain: str, pattern: str) -> Boolean:
     :return: True if the domain matches the pattern, False if the domain does not match the pattern
     :rtype: Boolean
     """
-    domain=utility.remove_suffix(domain, ".")
+    domain = utility.normalize_domain_name(domain)
+    pattern = utility.normalize_domain_name(pattern)
     if pattern == ".":  # catch-all
         logger.log(LL_MAPMATCH, "catch-all matched %s", domain)
         return True

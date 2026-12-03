@@ -2,7 +2,7 @@ import io
 import unittest
 import logging
 from tlsrpt_reporter.mapping import DestinationMap, MapActionAccept, MapActionDiscard, MapActionAppend, \
-    MapActionReplace, InvalidDestinationScheme, MapParseError, MapActionRegexpTransform
+    MapActionReplace, InvalidDestinationScheme, MapParseError, MapActionRegexpTransform, _domain_match
 
 
 class MyTestCase(unittest.TestCase):
@@ -128,6 +128,44 @@ class MyTestCase(unittest.TestCase):
             self.assertEqual(len(dm.httpmap), 0)  # should contain zero rules, no lines were left in mockfile
             self.assertEqual(len(dm.mailmap), 0)  # should contain zero rules, no lines were left in mockfile
 
+    def test_domain_match(self):
+        """
+        Test the _domain_match function for proper handling of sub-domain patterns and trailing dots
+        """
+        domain = "many.sub.domains.example.com"
+        patterns = ["many.sub.domains.example.com.",
+                    "many.sub.domains.example.com",
+                    ".sub.domains.example.com.",
+                    ".sub.domains.example.com",
+                    ".domains.example.com.",
+                    ".domains.example.com",
+                    ".example.com.",
+                    ".example.com",
+                    ".com.",
+                    ".com",
+                    ".",
+                    "MANY.SUB.DOMAINS.EXAMPLE.COM",
+                    ".SUB.DOMAINS.EXAMPLE.COM",
+                    "mAny.sUb.dOmains.example.com",
+                    ".sUb.dOmains.example.com.",
+                    ]
+        for pattern in patterns:
+            self.assertTrue(_domain_match(domain, pattern), f"Pattern {pattern} should match {domain}")
+
+    def test_domain_no_match(self):
+        """
+        Test the _domain_match function for proper handling of non-matching patterns
+        """
+        domain = "many.sub.domains.example.com"
+        patterns = [".many.sub.domains.example.com.",  # leading dot only matches true sub-domains
+                    ".many.sub.domains.example.com",
+                    "sub.domains.example.com.",
+                    "sub.domains.example.com",
+                    "..",
+                    "completely.different.pattern"
+                    ]
+        for pattern in patterns:
+            self.assertFalse(_domain_match(domain, pattern), f"Pattern {pattern} should NOT match {domain}")
 
 
 if __name__ == '__main__':
