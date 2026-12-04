@@ -33,7 +33,7 @@ INVALID_DATAGRAMS = [
     (b"null", "TypeError", False),
 ]
 
-
+@unittest.skipIf(sys.platform.startswith("win"), "tlsrpt_collectd cannot be tested on Windows")
 class MyTestCase(unittest.TestCase):
     """
     tlsrpt-collectd must keep running when it receives a datagram it cannot use,
